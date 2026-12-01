@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using BankSprint1.Exceptions;
 
 namespace BankSprint1.Models
@@ -7,7 +8,13 @@ namespace BankSprint1.Models
     /// A Regular Customer of the bank. Holds a Customer Number and a collection of
     /// Accounts (Composition: a Customer "has" Accounts, and the Accounts cannot
     /// meaningfully exist in this prototype without an owning Customer).
+    /// Sprint 3: the [JsonDerivedType] attributes tell System.Text.Json whether a
+    /// saved customer should come back as a plain Customer or a StaffCustomer -
+    /// without this, every customer loaded from the JSON file would come back as
+    /// a Regular Customer, silently losing the Bank Staff fee discount.
     /// </summary>
+    [JsonDerivedType(typeof(Customer), typeDiscriminator: "customer")]
+    [JsonDerivedType(typeof(StaffCustomer), typeDiscriminator: "staff")]
     public class Customer : Person
     {
         private readonly string customerNumber;
@@ -85,6 +92,51 @@ namespace BankSprint1.Models
             catch (BankingException ex)
             {
                 return ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// Sprint 3: moves funds from one of this customer's accounts to another
+        /// of their own accounts (intra-account transfer only - transfers between
+        /// different customers are out of scope). This reuses the exact same
+        /// Withdraw()/Deposit() business rules as a normal transaction, so an
+        /// Omni Account's overdraft limit, an Investment Account's failed-fee, and
+        /// the Bank Staff 50% fee discount are all still applied correctly - the
+        /// only new behaviour is that a successful withdrawal is immediately
+        /// followed by a deposit into the destination account.
+        /// </summary>
+        /// <param name="sourceAccount">The account to withdraw from.</param>
+        /// <param name="destinationAccount">The account to deposit into.</param>
+        /// <param name="amount">The amount to move.</param>
+        /// <returns>A user-friendly status message describing whether the transfer succeeded or why it failed.</returns>
+        public string PerformTransfer(Account sourceAccount, Account destinationAccount, decimal amount)
+        {
+            if (sourceAccount == destinationAccount)
+            {
+                return "Transfer Failed - Source and destination accounts must be different.";
+            }
+
+            if (!accounts.Contains(sourceAccount) || !accounts.Contains(destinationAccount))
+            {
+                return "Transfer Failed - Both accounts must belong to this customer.";
+            }
+
+            try
+            {
+                // Withdraw first: if this throws, the destination account is never
+                // touched, so the transfer either moves the full amount or nothing.
+                sourceAccount.Withdraw(amount, FeeDiscountRate);
+                destinationAccount.Deposit(amount);
+                return $"Transfer Successful - {amount:C} moved from {sourceAccount.AccountTypeName} ({sourceAccount.AccountNumber}) " +
+                    $"to {destinationAccount.AccountTypeName} ({destinationAccount.AccountNumber}).";
+            }
+            catch (BankingException ex)
+            {
+                // Prefixed with "Transfer Failed" (matching the two validation
+                // messages above) so the caller can reliably tell a failed
+                // transfer apart from a successful one just by checking how the
+                // message starts, without needing to inspect anything else.
+                return "Transfer Failed - " + ex.Message;
             }
         }
 

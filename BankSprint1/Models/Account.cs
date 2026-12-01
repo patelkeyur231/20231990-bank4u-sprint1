@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace BankSprint1.Models
 {
@@ -6,7 +7,18 @@ namespace BankSprint1.Models
     /// Abstract base class for every account type. Marked abstract because a plain
     /// "Account" has no defined interest, fee, or overdraft rule - one of the three
     /// concrete account types (Everyday, Investment, Omni) must always be used instead.
+    /// Sprint 3: the [JsonDerivedType] attributes below tell System.Text.Json which
+    /// concrete class a saved account really is. Without them, saving a
+    /// List&lt;Account&gt; to JSON and loading it back would lose the information
+    /// about whether each entry was an EverydayAccount, InvestmentAccount, or
+    /// OmniAccount - every account would come back as a plain Account, which is
+    /// abstract and cannot even be created. Each derived type below is written to
+    /// JSON with an extra "$type" field (e.g. "everyday") so Load() knows exactly
+    /// which class to rebuild.
     /// </summary>
+    [JsonDerivedType(typeof(EverydayAccount), typeDiscriminator: "everyday")]
+    [JsonDerivedType(typeof(InvestmentAccount), typeDiscriminator: "investment")]
+    [JsonDerivedType(typeof(OmniAccount), typeDiscriminator: "omni")]
     public abstract class Account
     {
         // protected: reachable by this class and its subclasses only, never from
@@ -36,10 +48,22 @@ namespace BankSprint1.Models
         public abstract string AccountTypeName { get; }
 
         protected Account(string accountNumber, decimal openingBalance)
+            : this(accountNumber, openingBalance, "Account opened")
+        {
+        }
+
+        /// <summary>
+        /// Sprint 3: a second protected constructor used only when an account is
+        /// being restored from the saved JSON file (see each subclass's own
+        /// constructor marked [JsonConstructor]). It restores the exact last
+        /// transaction status that was saved, instead of resetting it back to
+        /// "Account opened" the way a brand new account does.
+        /// </summary>
+        protected Account(string accountNumber, decimal balance, string lastTransactionStatus)
         {
             this.accountNumber = accountNumber;
-            this.balance = openingBalance;
-            this.lastTransactionStatus = "Account opened";
+            this.balance = balance;
+            this.lastTransactionStatus = lastTransactionStatus;
         }
 
         /// <summary>
