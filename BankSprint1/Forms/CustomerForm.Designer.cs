@@ -17,8 +17,6 @@ namespace BankSprint1.Forms
 
         private void InitializeComponent()
         {
-            Panel panelHeader;
-            lblFormTitle = new Label();
             lblCustomerNumberCaption = new Label();
             txtCustomerNumber = new TextBox();
             lblNameCaption = new Label();
@@ -29,30 +27,7 @@ namespace BankSprint1.Forms
             lblError = new Label();
             btnCancel = new Button();
             btnSave = new Button();
-            panelHeader = new Panel();
-            panelHeader.SuspendLayout();
             SuspendLayout();
-            //
-            // panelHeader
-            //
-            panelHeader.BackColor = Color.Navy;
-            panelHeader.Controls.Add(lblFormTitle);
-            panelHeader.Dock = DockStyle.Top;
-            panelHeader.Location = new Point(0, 0);
-            panelHeader.Name = "panelHeader";
-            panelHeader.Size = new Size(440, 60);
-            panelHeader.TabIndex = 0;
-            //
-            // lblFormTitle
-            //
-            lblFormTitle.AutoSize = true;
-            lblFormTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblFormTitle.ForeColor = Color.Goldenrod;
-            lblFormTitle.Location = new Point(20, 14);
-            lblFormTitle.Name = "lblFormTitle";
-            lblFormTitle.Size = new Size(160, 30);
-            lblFormTitle.TabIndex = 0;
-            lblFormTitle.Text = "Add Customer";
             //
             // lblCustomerNumberCaption
             //
@@ -179,7 +154,6 @@ namespace BankSprint1.Forms
             Controls.Add(lblNameCaption);
             Controls.Add(txtCustomerNumber);
             Controls.Add(lblCustomerNumberCaption);
-            Controls.Add(panelHeader);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -187,15 +161,12 @@ namespace BankSprint1.Forms
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Text = "Bank4U - Add Customer";
-            panelHeader.ResumeLayout(false);
-            panelHeader.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
-        private Label lblFormTitle;
         private Label lblCustomerNumberCaption;
         private TextBox txtCustomerNumber;
         private Label lblNameCaption;

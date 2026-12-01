@@ -14,7 +14,7 @@ namespace BankSprint1.Forms
     /// which is what lets this View be swapped out later without touching
     /// any business logic.
     /// </summary>
-    public partial class CustomerForm : Form
+    public partial class CustomerForm : BaseForm
     {
         private readonly CustomerController customerController;
         private readonly Customer customerToEdit;   // null when adding a new customer
@@ -22,25 +22,25 @@ namespace BankSprint1.Forms
 
         /// <summary>Opens the dialog in Add mode.</summary>
         public CustomerForm(CustomerController customerController)
+            : base("Add Customer")
         {
             InitializeComponent();
             this.customerController = customerController;
             this.customerToEdit = null;
             this.isEditMode = false;
 
-            lblFormTitle.Text = "Add Customer";
             Text = "Bank4U - Add Customer";
         }
 
         /// <summary>Opens the dialog in Edit mode, pre-filled with the given customer's details.</summary>
         public CustomerForm(CustomerController customerController, Customer customerToEdit)
+            : base("Edit Customer")
         {
             InitializeComponent();
             this.customerController = customerController;
             this.customerToEdit = customerToEdit;
             this.isEditMode = true;
 
-            lblFormTitle.Text = "Edit Customer";
             Text = "Bank4U - Edit Customer";
 
             txtCustomerNumber.Text = customerToEdit.CustomerNumber;
