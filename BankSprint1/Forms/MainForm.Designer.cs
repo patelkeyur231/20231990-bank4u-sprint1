@@ -38,6 +38,8 @@ namespace BankSprint1.Forms
             cmbCustomer = new ComboBox();
             lblLoggedInAs = new Label();
             btnManageCustomers = new Button();
+            btnTransfer = new Button();
+            btnAddAccount = new Button();
             panelMain = new Panel();
             panelTransaction = new Panel();
             btnCalculateInterest = new Button();
@@ -100,6 +102,8 @@ namespace BankSprint1.Forms
             // panelSidebar
             // 
             panelSidebar.BackColor = Color.White;
+            panelSidebar.Controls.Add(btnAddAccount);
+            panelSidebar.Controls.Add(btnTransfer);
             panelSidebar.Controls.Add(btnManageCustomers);
             panelSidebar.Controls.Add(lstAccounts);
             panelSidebar.Controls.Add(lblSelectAccount);
@@ -171,6 +175,38 @@ namespace BankSprint1.Forms
             btnManageCustomers.Text = "Manage Customers";
             btnManageCustomers.UseVisualStyleBackColor = true;
             btnManageCustomers.Click += btnManageCustomers_Click;
+            //
+            // btnTransfer
+            //
+            btnTransfer.Cursor = Cursors.Hand;
+            btnTransfer.FlatAppearance.BorderColor = Color.Navy;
+            btnTransfer.FlatAppearance.BorderSize = 2;
+            btnTransfer.FlatStyle = FlatStyle.Flat;
+            btnTransfer.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnTransfer.ForeColor = Color.Navy;
+            btnTransfer.Location = new Point(20, 316);
+            btnTransfer.Name = "btnTransfer";
+            btnTransfer.Size = new Size(220, 36);
+            btnTransfer.TabIndex = 5;
+            btnTransfer.Text = "Transfer Between Accounts";
+            btnTransfer.UseVisualStyleBackColor = true;
+            btnTransfer.Click += btnTransfer_Click;
+            //
+            // btnAddAccount
+            //
+            btnAddAccount.Cursor = Cursors.Hand;
+            btnAddAccount.FlatAppearance.BorderColor = Color.Navy;
+            btnAddAccount.FlatAppearance.BorderSize = 2;
+            btnAddAccount.FlatStyle = FlatStyle.Flat;
+            btnAddAccount.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAddAccount.ForeColor = Color.Navy;
+            btnAddAccount.Location = new Point(20, 362);
+            btnAddAccount.Name = "btnAddAccount";
+            btnAddAccount.Size = new Size(220, 36);
+            btnAddAccount.TabIndex = 6;
+            btnAddAccount.Text = "Add New Account";
+            btnAddAccount.UseVisualStyleBackColor = true;
+            btnAddAccount.Click += btnAddAccount_Click;
             //
             // panelMain
             // 
@@ -378,6 +414,8 @@ namespace BankSprint1.Forms
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Bank4U - Digital Banking Prototype";
+            FormClosing += MainForm_FormClosing;
+            Load += MainForm_Load;
             panelHeader.ResumeLayout(false);
             panelHeader.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
@@ -394,7 +432,6 @@ namespace BankSprint1.Forms
 
         #endregion
 
-        private Panel panelHeader;
         private PictureBox picLogo;
         private Label lblBrand;
         private Panel panelSidebar;
@@ -403,6 +440,8 @@ namespace BankSprint1.Forms
         private Label lblSelectAccount;
         private ListBox lstAccounts;
         private Button btnManageCustomers;
+        private Button btnTransfer;
+        private Button btnAddAccount;
         private Panel panelMain;
         private Panel panelAccountCard;
         private Label lblLastTransactionValue;
