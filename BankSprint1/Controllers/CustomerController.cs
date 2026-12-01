@@ -1,15 +1,21 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 using BankSprint1.Models;
 
 namespace BankSprint1.Controllers
 {
     /// <summary>
-    /// Sprint 2 Controller layer for the MVC pattern. This class is the only place
-    /// in the whole application that owns the master List&lt;Customer&gt; - no Form is
-    /// allowed to hold that list itself. Every Create, Read, Update, and Delete
-    /// action on customer records goes through one of the methods below, so a
-    /// Windows Forms view (or any other UI built later) only ever talks to this
-    /// Controller and never touches the underlying collection directly.
+    /// Controller layer for the MVC pattern, extended across Sprint 2 and Sprint 3.
+    /// This class is the only place in the whole application that owns the master
+    /// List&lt;Customer&gt; - no Form is allowed to hold that list itself. Every
+    /// Create, Read, Update, and Delete action on customer records goes through
+    /// one of the methods below, so a Windows Forms view (or any other UI built
+    /// later) only ever talks to this Controller and never touches the
+    /// underlying collection directly. Sprint 3 adds dynamic account creation,
+    /// intra-account transfers, and saving/loading the whole customer list as
+    /// JSON, but the same rule still applies - the Form never does this work
+    /// itself, it only ever calls a method on this Controller.
     /// </summary>
     public class CustomerController
     {
@@ -165,6 +171,151 @@ namespace BankSprint1.Controllers
 
             customer.AddAccount(account);
             return true;
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 3: dynamically creates a brand new Account of the
+        /// requested type and attaches it to an existing customer at runtime -
+        /// this is what lets the GUI's "Add New Account" feature grow a
+        /// customer's List&lt;Account&gt; (the One-to-Many relationship between
+        /// Customer and Account) without the Form ever constructing an Account
+        /// object itself. The account number is generated here so every account
+        /// in the system gets a unique, predictable number.
+        /// </summary>
+        /// <param name="customerNumber">Customer number the new account will belong to.</param>
+        /// <param name="accountType">One of "Everyday", "Investment", or "Omni".</param>
+        /// <param name="openingBalance">Starting balance for the new account.</param>
+        /// <param name="interestRate">Interest rate - used by Investment and Omni accounts only.</param>
+        /// <param name="overdraftLimit">Overdraft limit - used by Omni accounts only.</param>
+        /// <param name="failedTransactionFee">Failed-transaction fee - used by Investment and Omni accounts only.</param>
+        /// <returns>The newly created Account, or null if the customer was not found or accountType was not recognised.</returns>
+        public Account AddNewAccount(string customerNumber, string accountType, decimal openingBalance,
+            decimal interestRate, decimal overdraftLimit, decimal failedTransactionFee)
+        {
+            Customer customer = GetCustomerByNumber(customerNumber);
+            if (customer == null)
+            {
+                return null;
+            }
+
+            string accountNumber = GenerateAccountNumber(accountType, customer.CustomerNumber, customer.Accounts.Count);
+
+            Account newAccount;
+            if (accountType == "Everyday")
+            {
+                newAccount = new EverydayAccount(accountNumber, openingBalance);
+            }
+            else if (accountType == "Investment")
+            {
+                newAccount = new InvestmentAccount(accountNumber, openingBalance, interestRate, failedTransactionFee);
+            }
+            else if (accountType == "Omni")
+            {
+                newAccount = new OmniAccount(accountNumber, openingBalance, interestRate, overdraftLimit, failedTransactionFee);
+            }
+            else
+            {
+                return null;
+            }
+
+            customer.AddAccount(newAccount);
+            return newAccount;
+        }
+
+        /// <summary>
+        /// Builds a short, readable, unique-enough account number from the account
+        /// type and the customer's own account count, e.g. "EDA-C-1001-2" for the
+        /// second account opened by customer C-1001.
+        /// </summary>
+        private string GenerateAccountNumber(string accountType, string customerNumber, int existingAccountCount)
+        {
+            string prefix;
+            if (accountType == "Everyday")
+            {
+                prefix = "EDA";
+            }
+            else if (accountType == "Investment")
+            {
+                prefix = "INV";
+            }
+            else
+            {
+                prefix = "OMN";
+            }
+
+            return prefix + "-" + customerNumber + "-" + (existingAccountCount + 1);
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 1/3: moves funds between two accounts belonging to the
+        /// SAME customer (transfers between different customers are out of scope
+        /// for this sprint). Looks the customer up, then delegates the actual
+        /// transfer to Customer.PerformTransfer(), which reuses the existing
+        /// Withdraw()/Deposit() business rules - so an Omni Account's overdraft
+        /// limit, an Investment Account's failed-transaction fee, and the Bank
+        /// Staff 50% fee discount are all still enforced correctly during a
+        /// transfer, exactly as they are for an ordinary withdrawal.
+        /// </summary>
+        /// <param name="customerNumber">Customer number who owns both accounts.</param>
+        /// <param name="sourceAccount">The account to withdraw from.</param>
+        /// <param name="destinationAccount">The account to deposit into.</param>
+        /// <param name="amount">The amount to transfer.</param>
+        /// <returns>A user-friendly status message describing whether the transfer succeeded or why it failed.</returns>
+        public string TransferFunds(string customerNumber, Account sourceAccount, Account destinationAccount, decimal amount)
+        {
+            Customer customer = GetCustomerByNumber(customerNumber);
+            if (customer == null)
+            {
+                return "Transfer Failed - Customer not found.";
+            }
+
+            return customer.PerformTransfer(sourceAccount, destinationAccount, amount);
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 5: saves every managed customer (and all of their
+        /// accounts) to a local JSON file using System.Text.Json. The Account and
+        /// Customer classes are marked with [JsonDerivedType] attributes so that
+        /// polymorphic types - an EverydayAccount vs an InvestmentAccount, or a
+        /// regular Customer vs a StaffCustomer - are written with enough
+        /// information to be rebuilt correctly when loaded back again.
+        /// </summary>
+        /// <param name="filePath">Full path of the JSON file to write.</param>
+        public void SaveToFile(string filePath)
+        {
+            JsonSerializerOptions options = new JsonSerializerOptions
+            {
+                WriteIndented = true
+            };
+
+            string json = JsonSerializer.Serialize(customers, options);
+            File.WriteAllText(filePath, json);
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 5: loads customers (and their accounts) back from a
+        /// previously saved JSON file, replacing whatever this Controller
+        /// currently holds. If the file does not exist yet (e.g. the very first
+        /// time the application is ever run), this method does nothing and the
+        /// Controller is left empty, so the calling Form can fall back to seeding
+        /// demo data instead.
+        /// </summary>
+        /// <param name="filePath">Full path of the JSON file to read.</param>
+        public void LoadFromFile(string filePath)
+        {
+            if (!File.Exists(filePath))
+            {
+                return;
+            }
+
+            string json = File.ReadAllText(filePath);
+            List<Customer> loadedCustomers = JsonSerializer.Deserialize<List<Customer>>(json);
+
+            customers.Clear();
+            if (loadedCustomers != null)
+            {
+                customers.AddRange(loadedCustomers);
+            }
         }
     }
 }
