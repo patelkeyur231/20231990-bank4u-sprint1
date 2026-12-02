@@ -32,6 +32,8 @@ digraph UMLClassDiagram {
   <TR><TD ALIGN="LEFT">+ PerformDeposit(account, amount : decimal) : string</TD></TR>
   <TR><TD ALIGN="LEFT">+ PerformWithdrawal(account, amount : decimal) : string</TD></TR>
   <TR><TD ALIGN="LEFT">&#160;&#160;{catches BankingException}</TD></TR>
+  <TR><TD ALIGN="LEFT">+ PerformTransfer(sourceAccount, destinationAccount : Account,</TD></TR>
+  <TR><TD ALIGN="LEFT">&#160;&#160;amount : decimal) : string {Sprint 3}</TD></TR>
   <TR><TD ALIGN="LEFT">+ GetProfileSummary() : string {override}</TD></TR>
 </TABLE>>];
 
@@ -64,6 +66,15 @@ digraph UMLClassDiagram {
   <TR><TD ALIGN="LEFT">+ DeleteCustomer(customerNumber : string) : bool</TD></TR>
   <TR><TD ALIGN="LEFT">+ AddAccountToCustomer(customerNumber : string,</TD></TR>
   <TR><TD ALIGN="LEFT">&#160;&#160;account : Account) : bool</TD></TR>
+  <TR><TD BGCOLOR="#DAA520" HEIGHT="4"></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>Sprint 3 additions:</B></TD></TR>
+  <TR><TD ALIGN="LEFT">+ AddNewAccount(customerNumber, accountType : string,</TD></TR>
+  <TR><TD ALIGN="LEFT">&#160;&#160;openingBalance, interestRate, overdraftLimit,</TD></TR>
+  <TR><TD ALIGN="LEFT">&#160;&#160;failedTransactionFee : decimal) : Account</TD></TR>
+  <TR><TD ALIGN="LEFT">+ TransferFunds(customerNumber : string, sourceAccount,</TD></TR>
+  <TR><TD ALIGN="LEFT">&#160;&#160;destinationAccount : Account, amount : decimal) : string</TD></TR>
+  <TR><TD ALIGN="LEFT">+ SaveToFile(filePath : string) : void</TD></TR>
+  <TR><TD ALIGN="LEFT">+ LoadFromFile(filePath : string) : void</TD></TR>
 </TABLE>>];
 
     /* ---------- Account hierarchy ---------- */
@@ -154,10 +165,11 @@ digraph UMLClassDiagram {
     Account -> InvestmentAccount [dir=back, arrowtail=empty];
     Account -> OmniAccount [dir=back, arrowtail=empty];
 
-    Customer -> Account [dir=back, arrowtail=diamond, label="owns 1..3", color="#333333"];
+    Customer -> Account [dir=back, arrowtail=diamond, label="owns 1..* (One-to-Many, dynamic)", color="#333333"];
 
     CustomerController -> Customer [dir=back, arrowtail=diamond, label="manages 0..*", color="#333333"];
-    CustomerController -> Account [style=dashed, arrowhead=vee, label="attaches (AddAccountToCustomer)", color="#555555", fontsize=10];
+    CustomerController -> Account [style=dashed, arrowhead=vee, label="attaches (AddAccountToCustomer, AddNewAccount)", color="#555555", fontsize=10];
+    CustomerController -> Customer [style=dashed, arrowhead=vee, label="TransferFunds delegates to", color="#555555", fontsize=10, constraint=false];
 
     Account -> BankingException [style=dashed, arrowhead=vee, label="throws", color="#8B0000", fontsize=11];
     BankingException -> InsufficientFundsException [dir=back, arrowtail=empty];
