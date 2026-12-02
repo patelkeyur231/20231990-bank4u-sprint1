@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; margin: 0; padding: 40px; }
+  .row { display: flex; gap: 60px; align-items: flex-start; }
+  .caption { text-align: center; font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #333; }
+  .screen {
+    width: 420px;
+    border: 2px solid #999;
+    background: #fafafa;
+    padding: 0;
+  }
+  .titlebar {
+    background: #e2e2e2;
+    border-bottom: 2px solid #999;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+  }
+  .body { padding: 20px; }
+  .label { font-size: 12px; color: #555; margin-bottom: 4px; margin-top: 14px; }
+  .label:first-child { margin-top: 0; }
+  .box {
+    border: 1.5px solid #888;
+    background: #ffffff;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #999;
+  }
+  .combo { position: relative; }
+  .combo::after {
+    content: "▾";
+    position: absolute;
+    right: 10px;
+    top: 5px;
+    color: #777;
+    font-size: 12px;
+  }
+  .error {
+    margin-top: 14px;
+    border: 1.5px dashed #b33;
+    color: #b33;
+    font-size: 11px;
+    padding: 8px 10px;
+    background: #fff0f0;
+  }
+  .btnrow { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    flex: 1;
+    border: 1.5px solid #777;
+    text-align: center;
+    padding: 9px 0;
+    font-size: 12px;
+    font-weight: bold;
+    color: #444;
+    background: #ececec;
+  }
+  .btn.primary { background: #cfd6e4; border-color: #556; color: #223; }
+  .note { font-size: 10px; color: #999; margin-top: 4px; font-style: italic; }
+  .fieldgroup { border: 1px dashed #bbb; padding: 10px; margin-top: 14px; }
+  .fieldgrouplabel { font-size: 10px; color: #aaa; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+  <div class="row">
+
+    <div>
+      <div class="caption">TransferForm &mdash; Transfer Between Accounts (NEW)</div>
+      <div class="screen">
+        <div class="titlebar">Bank4U - Transfer Between Accounts</div>
+        <div class="body">
+          <div class="label">Source Account</div>
+          <div class="box combo">Everyday (EDA-1001) &nbsp; Bal: $500.00</div>
+
+          <div class="label">Destination Account</div>
+          <div class="box combo">Investment (INV-1001) &nbsp; Bal: $2,500.00</div>
+          <div class="note">Both lists are populated only with this customer's own accounts - prevents picking an account that does not exist or is not theirs.</div>
+
+          <div class="label">Amount ($)</div>
+          <div class="box">200.00</div>
+
+          <div class="error">Transfer Failed - Omni Account overdraft limit of $500 exceeded by $0.01</div>
+          <div class="note">Error label only appears after a failed attempt; hidden otherwise.</div>
+
+          <div class="btnrow">
+            <div class="btn primary">Transfer</div>
+            <div class="btn">Cancel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="caption">AddAccountForm &mdash; Add New Account (NEW)</div>
+      <div class="screen">
+        <div class="titlebar">Bank4U - Add New Account</div>
+        <div class="body">
+          <div class="label">Account Type</div>
+          <div class="box combo">Omni</div>
+
+          <div class="label">Opening Balance ($)</div>
+          <div class="box">1000.00</div>
+
+          <div class="fieldgroup">
+            <div class="fieldgrouplabel">Shown only for Investment / Omni (SelectedIndexChanged)</div>
+            <div class="label">Interest Rate (%)</div>
+            <div class="box">2.5</div>
+            <div class="label">Overdraft Limit ($) &mdash; Omni only</div>
+            <div class="box">500.00</div>
+            <div class="label">Failed Transaction Fee ($)</div>
+            <div class="box">35.00</div>
+          </div>
+
+          <div class="btnrow">
+            <div class="btn primary">Add</div>
+            <div class="btn">Cancel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

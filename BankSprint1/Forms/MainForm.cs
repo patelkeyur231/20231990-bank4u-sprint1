@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Windows.Forms;
 using System.Drawing;
 using BankSprint1.Models;
@@ -7,7 +8,7 @@ using BankSprint1.Controllers;
 
 namespace BankSprint1.Forms
 {
-    public partial class MainForm : Form
+    public partial class MainForm : BaseForm
     {
         // Sprint 2: the Form no longer owns a List<Customer> of its own.
         // Every customer record lives inside the Controller; this Form only
@@ -16,11 +17,42 @@ namespace BankSprint1.Forms
         private Customer currentCustomer;
         private Account selectedAccount;
 
+        // Sprint 3, Task 5: where the whole customer/account list is saved to and
+        // loaded from as JSON. Kept next to the .exe so it is easy to find.
+        private readonly string dataFilePath = Path.Combine(Application.StartupPath, "bank_data.json");
+
         public MainForm()
         {
             InitializeComponent();
-            SeedDemoData();
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 5: runs once when the application first opens. Loads
+        /// whatever was saved last time from the JSON file; if this is the very
+        /// first run (no file exists yet), the Controller comes back empty, so
+        /// the original Sprint 1/2 demo data is seeded instead.
+        /// </summary>
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            customerController.LoadFromFile(dataFilePath);
+
+            if (customerController.GetCustomerCount() == 0)
+            {
+                SeedDemoData();
+            }
+
             PopulateCustomerList();
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 5: runs automatically whenever the application is
+        /// closing (window closed, Alt+F4, etc.) and saves the entire current
+        /// state - every customer and every account - back to the JSON file, so
+        /// it is there again the next time the application opens.
+        /// </summary>
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            customerController.SaveToFile(dataFilePath);
         }
 
         private void SeedDemoData()
@@ -143,6 +175,68 @@ namespace BankSprint1.Forms
             }
 
             PopulateCustomerList();
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 4: opens the Transfer Funds dialog for the currently
+        /// selected customer, so money can be moved between two of their own
+        /// accounts. The dialog itself never stores accounts or calls Withdraw/
+        /// Deposit directly - it only calls CustomerController.TransferFunds().
+        /// </summary>
+        private void btnTransfer_Click(object sender, EventArgs e)
+        {
+            if (currentCustomer == null)
+            {
+                MessageBox.Show(this, "Please select a customer first.", "No Customer Selected",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (currentCustomer.Accounts.Count < 2)
+            {
+                MessageBox.Show(this, "This customer needs at least two accounts before a transfer can be made.",
+                    "Not Enough Accounts", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string resultMessage;
+            using (TransferForm transferForm = new TransferForm(customerController, currentCustomer))
+            {
+                transferForm.ShowDialog(this);
+                resultMessage = transferForm.ResultMessage;
+            }
+
+            // Balances may have changed on either account, so refresh everything
+            // for the currently selected account and log what happened.
+            if (!string.IsNullOrEmpty(resultMessage))
+            {
+                LogTransaction(resultMessage);
+            }
+            RefreshAccountCard();
+        }
+
+        /// <summary>
+        /// Sprint 3, Task 3: opens the Add New Account dialog for the currently
+        /// selected customer, letting a new Everyday/Investment/Omni account be
+        /// created at runtime and attached to their List&lt;Account&gt;.
+        /// </summary>
+        private void btnAddAccount_Click(object sender, EventArgs e)
+        {
+            if (currentCustomer == null)
+            {
+                MessageBox.Show(this, "Please select a customer first.", "No Customer Selected",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (AddAccountForm addAccountForm = new AddAccountForm(customerController, currentCustomer))
+            {
+                addAccountForm.ShowDialog(this);
+            }
+
+            // Refresh the account list for the same customer so the newly added
+            // account shows up immediately.
+            cmbCustomer_SelectedIndexChanged(this, EventArgs.Empty);
         }
 
         private bool EnsureAccountSelected()

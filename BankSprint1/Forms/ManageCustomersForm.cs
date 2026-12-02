@@ -13,11 +13,12 @@ namespace BankSprint1.Forms
     /// CustomerController for the current data, so the Controller is always
     /// the single source of truth.
     /// </summary>
-    public partial class ManageCustomersForm : Form
+    public partial class ManageCustomersForm : BaseForm
     {
         private readonly CustomerController customerController;
 
         public ManageCustomersForm(CustomerController customerController)
+            : base("Manage Customers")
         {
             InitializeComponent();
             this.customerController = customerController;

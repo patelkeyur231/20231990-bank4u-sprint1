@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using BankSprint1.Exceptions;
 
 namespace BankSprint1.Models
@@ -28,6 +29,19 @@ namespace BankSprint1.Models
 
         public InvestmentAccount(string accountNumber, decimal openingBalance, decimal interestRate, decimal failedTransactionFee)
             : base(accountNumber, openingBalance)
+        {
+            this.interestRate = interestRate;
+            this.failedTransactionFee = failedTransactionFee;
+        }
+
+        /// <summary>
+        /// Sprint 3: used only by System.Text.Json when loading this account back
+        /// from the saved JSON file, so its exact saved balance and last
+        /// transaction status are restored instead of starting fresh.
+        /// </summary>
+        [JsonConstructor]
+        public InvestmentAccount(string accountNumber, decimal balance, string lastTransactionStatus, decimal interestRate, decimal failedTransactionFee)
+            : base(accountNumber, balance, lastTransactionStatus)
         {
             this.interestRate = interestRate;
             this.failedTransactionFee = failedTransactionFee;
