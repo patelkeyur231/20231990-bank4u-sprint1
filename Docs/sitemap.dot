@@ -1,0 +1,26 @@
+digraph Sitemap {
+    rankdir=TB;
+    bgcolor="white";
+    node [fontname="Segoe UI", shape=box, style="rounded,filled", fillcolor="#F4F6F9", color="#0B1D3A", fontsize=14, margin="0.2,0.15"];
+    edge [fontname="Segoe UI", fontsize=11, color="#4A5568"];
+
+    MainForm [label=<<B>MainForm</B><BR/>(Dashboard - entry point)<BR/><FONT POINT-SIZE="10">Customer dropdown, Account list,<BR/>Deposit/Withdraw/Calculate Interest,<BR/>Transaction History</FONT>>, fillcolor="#0B1D3A", fontcolor="white"];
+
+    ManageCustomersForm [label=<<B>ManageCustomersForm</B><BR/><FONT POINT-SIZE="10">List of customers<BR/>Add / Edit / Delete / Close</FONT>>];
+
+    CustomerForm [label=<<B>CustomerForm</B><BR/>(Add or Edit dialog)<BR/><FONT POINT-SIZE="10">Customer No., Name, Contact,<BR/>Bank Staff checkbox<BR/>Save / Cancel</FONT>>];
+
+    TransferForm [label=<<B>TransferForm</B><BR/>(Sprint 3 - NEW)<BR/><FONT POINT-SIZE="10">Source Account ComboBox,<BR/>Destination Account ComboBox,<BR/>Amount field, Transfer / Cancel</FONT>>, fillcolor="#FFF7E0", color="#B38600"];
+
+    AddAccountForm [label=<<B>AddAccountForm</B><BR/>(Sprint 3 - NEW)<BR/><FONT POINT-SIZE="10">Account Type ComboBox,<BR/>Opening Balance, Interest Rate,<BR/>Overdraft Limit, Failed Fee<BR/>(fields shown/hidden by type)<BR/>Add / Cancel</FONT>>, fillcolor="#FFF7E0", color="#B38600"];
+
+    MainForm -> ManageCustomersForm [label="Manage Customers"];
+    ManageCustomersForm -> CustomerForm [label="Add / Edit"];
+    CustomerForm -> ManageCustomersForm [label="Save / Cancel", style=dashed];
+
+    MainForm -> TransferForm [label="Transfer Funds"];
+    TransferForm -> MainForm [label="Transfer / Cancel\n(result shown in\nTransaction History)", style=dashed];
+
+    MainForm -> AddAccountForm [label="Add New Account"];
+    AddAccountForm -> MainForm [label="Add / Cancel\n(account list refreshed)", style=dashed];
+}

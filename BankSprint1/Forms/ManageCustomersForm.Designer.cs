@@ -17,37 +17,12 @@ namespace BankSprint1.Forms
 
         private void InitializeComponent()
         {
-            Panel panelHeader;
-            lblFormTitle = new Label();
             lstCustomers = new ListBox();
             btnAdd = new Button();
             btnEdit = new Button();
             btnDelete = new Button();
             btnClose = new Button();
-            panelHeader = new Panel();
-            panelHeader.SuspendLayout();
             SuspendLayout();
-            //
-            // panelHeader
-            //
-            panelHeader.BackColor = Color.Navy;
-            panelHeader.Controls.Add(lblFormTitle);
-            panelHeader.Dock = DockStyle.Top;
-            panelHeader.Location = new Point(0, 0);
-            panelHeader.Name = "panelHeader";
-            panelHeader.Size = new Size(480, 60);
-            panelHeader.TabIndex = 0;
-            //
-            // lblFormTitle
-            //
-            lblFormTitle.AutoSize = true;
-            lblFormTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblFormTitle.ForeColor = Color.Goldenrod;
-            lblFormTitle.Location = new Point(20, 14);
-            lblFormTitle.Name = "lblFormTitle";
-            lblFormTitle.Size = new Size(220, 30);
-            lblFormTitle.TabIndex = 0;
-            lblFormTitle.Text = "Manage Customers";
             //
             // lstCustomers
             //
@@ -132,7 +107,6 @@ namespace BankSprint1.Forms
             Controls.Add(btnEdit);
             Controls.Add(btnAdd);
             Controls.Add(lstCustomers);
-            Controls.Add(panelHeader);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -140,14 +114,11 @@ namespace BankSprint1.Forms
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Text = "Bank4U - Manage Customers";
-            panelHeader.ResumeLayout(false);
-            panelHeader.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Label lblFormTitle;
         private ListBox lstCustomers;
         private Button btnAdd;
         private Button btnEdit;
