@@ -133,10 +133,10 @@ BankSprint1.Tests/
   CustomerTests.cs
   CustomerControllerTests.cs
 Docs/
-  Bank4U_Sprint3_PlanningDocument.pdf   Tasks 1-5: Gherkin, UML, Class Extensions Report, wireframes, sequence diagram
-  TestPlanAndResults.md                 Task 6: manual test plan and test results table
-  CustomerController_Documentation.pdf  Task 7: generated from CustomerController's XML doc comments
-  Bank4U_UserGuide_20231990_Keyur.pdf   Task 8: 3-page User Guide for Bank Staff
+  Bank4U_Sprint3_PlanningDocument.docx   Tasks 1-5: Gherkin, UML, Class Extensions Report, wireframes, sequence diagram
+  TestPlanAndResults.md                  Task 6: manual test plan and test results table
+  CustomerController_Documentation.docx  Task 7: generated from CustomerController's XML doc comments
+  Bank4U_UserGuide_20231990_Keyur.docx   Task 8: 3-page User Guide for Bank Staff
   Gherkin/IntraAccountTransfer.feature  Task 1: Gherkin scenarios (also embedded in the Planning Document)
   screenshots/                          real screenshots from a running build, referenced by the User Guide
 ```
